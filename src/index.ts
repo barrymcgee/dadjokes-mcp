@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import express from "express";
 import { z } from "zod";
 
 const DAD_JOKES_API_BASE = "https://icanhazdadjoke.com";
@@ -99,13 +100,33 @@ server.tool(
   },
 );
 
-async function main() {
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  console.error("Dad Jokes MCP Server running on stdio");
-}
+// Set up Express and HTTP transport
+const app = express();
+app.use(express.json());
 
-main().catch((error) => {
-  console.error("Fatal error in main():", error);
+// Handler for both POST and GET requests
+const handleMcpRequest = async (req: express.Request, res: express.Response) => {
+  // Create a new transport for each request to prevent request ID collisions
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
+
+  res.on("close", () => {
+    transport.close();
+  });
+
+  await server.connect(transport);
+  await transport.handleRequest(req, res, req.body);
+};
+
+app.post("/mcp", handleMcpRequest);
+app.get("/mcp", handleMcpRequest);
+
+const port = parseInt(process.env.PORT || "3000");
+app.listen(port, () => {
+  console.log(`Dad Jokes MCP Server running on http://localhost:${port}/mcp`);
+}).on("error", (error) => {
+  console.error("Server error:", error);
   process.exit(1);
 });

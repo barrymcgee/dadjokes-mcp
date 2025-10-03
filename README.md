@@ -42,22 +42,10 @@ The server is already deployed at: **https://dadjokes-restless-field-2789.fly.de
 Add to your Claude Code MCP configuration:
 
 ```bash
-fly mcp add dadjokes --server https://dadjokes-restless-field-2789.fly.dev
+claude mcp add --transport sse dadjokes https://dadjokes-restless-field-2789.fly.dev
 ```
 
-Or manually configure in your Claude Code settings:
-
-**macOS:** `~/Library/Application Support/Claude/claude_code_config.json`
-
-```json
-{
-  "mcpServers": {
-    "dadjokes": {
-      "url": "https://dadjokes-restless-field-2789.fly.dev"
-    }
-  }
-}
-```
+This will automatically configure Claude Code to use the remote MCP server via Server-Sent Events (SSE).
 
 ## Development
 

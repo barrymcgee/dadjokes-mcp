@@ -1,7 +1,3 @@
 {
-  "mcpServers": {
-    "dadjokes": {
-      "url": "https://dadjokes-restless-field-2789.fly.dev/mcp"
-    }
-  }
+  "mcpServers": {}
 }
